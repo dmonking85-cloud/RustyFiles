@@ -237,7 +237,7 @@ fn draw_nav_toolbar(
                     ui.set_min_width(addr_width);
                     ui.set_max_width(addr_width);
                     ui.horizontal(|ui| {
-                        let ancestors: Vec<PathBuf> = tab.path.ancestors().collect();
+                        let ancestors: Vec<PathBuf> = tab.path.ancestors().map(PathBuf::from).collect();
                         for (idx, anc) in ancestors.iter().rev().enumerate() {
                             if idx > 0 {
                                 ui.label(

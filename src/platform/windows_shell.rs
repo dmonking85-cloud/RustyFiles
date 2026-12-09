@@ -353,7 +353,10 @@ pub fn show_native_context_menu(paths: &[PathBuf], hwnd_raw: Option<isize>) -> R
         const CMD_FIRST: u32 = 1;
         const CMD_LAST: u32 = 0x7FFF;
 
-        if let Err(e) = ctx_menu.QueryContextMenu(hmenu, 0, CMD_FIRST, CMD_LAST, CMF_NORMAL) {
+        if let Err(e) = ctx_menu
+    .QueryContextMenu(hmenu, 0, CMD_FIRST, CMD_LAST, CMF_NORMAL)
+    .ok()
+{
             let _ = DestroyMenu(hmenu);
             return Err(format!("QueryContextMenu failed: {e}"));
         }
@@ -375,7 +378,7 @@ pub fn show_native_context_menu(paths: &[PathBuf], hwnd_raw: Option<isize>) -> R
             let offset = (cmd_id as u32 - CMD_FIRST) as usize;
             let info = CMINVOKECOMMANDINFOEX {
                 cbSize: std::mem::size_of::<CMINVOKECOMMANDINFOEX>() as u32,
-                fMask: CMIC_MASK_UNICODE,
+                fMask: 0x0000_4000,
                 hwnd,
                 lpVerb: windows::core::PCSTR(offset as *const u8),
                 lpVerbW: PCWSTR(offset as *const u16),
@@ -420,7 +423,7 @@ pub fn move_to_recycle_bin(paths: &[PathBuf], hwnd_raw: Option<isize>) -> Result
         wFunc: FO_DELETE,
         pFrom: PCWSTR(wide_list.as_ptr()),
         pTo: PCWSTR::null(),
-        fFlags: (FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT) as u16,
+        fFlags: (FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT).0 as u16,
         ..Default::default()
     };
 

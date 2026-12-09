@@ -518,7 +518,7 @@ child_ui.add_sized(
 
 
                     child_ui.add_sized(
-                        [mod_w, row_height - 4.0],
+                        [date_w, row_height - 4.0],
                         egui::Label::new(
                             RichText::new(&entry.modified_display)
                                 .size(11.5)

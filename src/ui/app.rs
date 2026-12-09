@@ -132,28 +132,41 @@ impl RustyFilesApp {
     }
 
     fn request_load_current_tab(&mut self, pane_id: PaneId) {
-        let req_id = self.fs_worker.next_request_id();
+    let req_id = self.fs_worker.next_request_id();
+
+    let (old_request_id, tab_id, path, sort_column, sort_order) = {
         let tab = self.pane_mut(pane_id).current_tab_mut();
-        if tab.active_request_id != 0 {
-            self.fs_worker.send(FsRequest::CancelRequest {
-                request_id: tab.active_request_id,
-            });
-        }
+        let old_request_id = tab.active_request_id;
+
         tab.active_request_id = req_id;
         tab.loading = true;
         tab.search_in_progress = false;
         tab.error_msg = None;
 
-        self.fs_worker.send(FsRequest::LoadDir {
-            pane_id,
-            tab_id: tab.id,
-            request_id: req_id,
-            path: tab.path.clone(),
-            sort_column: tab.sort_column,
-            sort_order: tab.sort_order,
+        (
+            old_request_id,
+            tab.id,
+            tab.path.clone(),
+            tab.sort_column,
+            tab.sort_order,
+        )
+    };
+
+    if old_request_id != 0 {
+        self.fs_worker.send(FsRequest::CancelRequest {
+            request_id: old_request_id,
         });
     }
 
+    self.fs_worker.send(FsRequest::LoadDir {
+        pane_id,
+        tab_id,
+        request_id: req_id,
+        path,
+        sort_column,
+        sort_order,
+    });
+}
     fn request_search_or_filter(&mut self, pane_id: PaneId) {
         let (recursive, query_empty, active_req, tab_id, path, query, sort_col, sort_ord) = {
             let tab = self.pane_mut(pane_id).current_tab_mut();
@@ -684,20 +697,31 @@ impl RustyFilesApp {
                 p.active_tab = p.tabs.len() - 1;
                 self.request_load_current_tab(pane);
             }
-            UiAction::CloseTab { pane, index } => {
-                let p = self.pane_mut(pane);
-                if p.tabs.len() > 1 && index < p.tabs.len() {
-                    let req = p.tabs[index].active_request_id;
-                    if req != 0 {
-                        self.fs_worker
-                            .send(FsRequest::CancelRequest { request_id: req });
-                    }
-                    p.tabs.remove(index);
-                    if p.active_tab >= p.tabs.len() {
-                        p.active_tab = p.tabs.len() - 1;
-                    }
-                }
+    UiAction::CloseTab { pane, index } => {
+    let req = {
+        let p = self.pane_mut(pane);
+
+        if p.tabs.len() > 1 && index < p.tabs.len() {
+            let req = p.tabs[index].active_request_id;
+            p.tabs.remove(index);
+
+            if p.active_tab >= p.tabs.len() {
+                p.active_tab = p.tabs.len() - 1;
             }
+
+            Some(req)
+        } else {
+            None
+        }
+    };
+
+    if let Some(req) = req {
+        if req != 0 {
+            self.fs_worker
+                .send(FsRequest::CancelRequest { request_id: req });
+        }
+    }
+}
             UiAction::SelectTab { pane, index } => {
                 let p = self.pane_mut(pane);
                 if index < p.tabs.len() {

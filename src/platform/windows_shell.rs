@@ -81,7 +81,6 @@ pub fn enumerate_drives() -> Vec<DriveInfo> {
                 None,
                 None,
                 None,
-                None,
             )
             .is_ok()
         };

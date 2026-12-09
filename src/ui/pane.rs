@@ -355,38 +355,39 @@ fn draw_details_view(
 ) {
     // Column headers
     let avail_w = ui.available_width();
-    let type_w = 105.0;
-    let size_w = 88.0;
-    let mod_w = 132.0;
-    let name_w = (avail_w - type_w - size_w - mod_w - 36.0).max(120.0);
+let date_w = 145.0;
+let type_w = 115.0;
+let size_w = 85.0;
+let name_w = (avail_w - date_w - type_w - size_w - 36.0).max(120.0);
 
-    egui::Frame::NONE
-        .fill(Color32::from_rgb(27, 31, 38))
-        .inner_margin(egui::Margin::symmetric(6, 4))
-        .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                header_btn(ui, pane_id, tab, SortColumn::Name, "Name", name_w, actions);
-                header_btn(
-                    ui,
-                    pane_id,
-                    tab,
-                    SortColumn::Extension,
-                    "Type",
-                    type_w,
-                    actions,
-                );
-                header_btn(ui, pane_id, tab, SortColumn::Size, "Size", size_w, actions);
-                header_btn(
-                    ui,
-                    pane_id,
-                    tab,
-                    SortColumn::Modified,
-                    "Modified",
-                    mod_w,
-                    actions,
-                );
-            });
+egui::Frame::NONE
+    .fill(Color32::from_rgb(27, 31, 38))
+    .inner_margin(egui::Margin::symmetric(6, 4))
+    .show(ui, |ui| {
+        ui.horizontal(|ui| {
+            header_btn(ui, pane_id, tab, SortColumn::Name, "Name", name_w, actions);
+            header_btn(
+                ui,
+                pane_id,
+                tab,
+                SortColumn::Modified,
+                "Date modified",
+                date_w,
+                actions,
+            );
+            header_btn(
+                ui,
+                pane_id,
+                tab,
+                SortColumn::Extension,
+                "Type",
+                type_w,
+                actions,
+            );
+            header_btn(ui, pane_id, tab, SortColumn::Size, "Size", size_w, actions);
         });
+    });
+
 
     let total_rows = tab.filtered_indices.len();
     if tab.loading && total_rows == 0 {
@@ -483,35 +484,38 @@ fn draw_details_view(
                     };
 
                     child_ui.add_sized(
-                        [name_w - 20.0, row_height - 4.0],
-                        egui::Label::new(
-                            RichText::new(&entry.name).size(12.5).color(name_color),
-                        )
-                        .truncate()
-                        .selectable(false),
-                    );
+    [date_w, row_height - 4.0],
+    egui::Label::new(
+        RichText::new(&entry.modified_display)
+            .size(11.5)
+            .color(Color32::from_rgb(148, 163, 184)),
+    )
+    .truncate()
+    .selectable(false),
+);
 
-                    child_ui.add_sized(
-                        [type_w, row_height - 4.0],
-                        egui::Label::new(
-                            RichText::new(&entry.type_display)
-                                .size(11.5)
-                                .color(Color32::from_rgb(148, 163, 184)),
-                        )
-                        .truncate()
-                        .selectable(false),
-                    );
+child_ui.add_sized(
+    [type_w, row_height - 4.0],
+    egui::Label::new(
+        RichText::new(&entry.type_display)
+            .size(11.5)
+            .color(Color32::from_rgb(148, 163, 184)),
+    )
+    .truncate()
+    .selectable(false),
+);
 
-                    child_ui.add_sized(
-                        [size_w, row_height - 4.0],
-                        egui::Label::new(
-                            RichText::new(&entry.size_display)
-                                .size(11.5)
-                                .color(Color32::from_rgb(148, 163, 184)),
-                        )
-                        .truncate()
-                        .selectable(false),
-                    );
+child_ui.add_sized(
+    [size_w, row_height - 4.0],
+    egui::Label::new(
+        RichText::new(&entry.size_display)
+            .size(11.5)
+            .color(Color32::from_rgb(148, 163, 184)),
+    )
+    .truncate()
+    .selectable(false),
+);
+
 
                     child_ui.add_sized(
                         [mod_w, row_height - 4.0],

@@ -1075,24 +1075,24 @@ impl eframe::App for RustyFilesApp {
                         self.trigger_undo();
                     }
 
-                    if let Some((msg, is_err)) = self.toast_message.clone() {
-    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-        if ui.small_button("×").clicked() {
-            self.toast_message = None;
-        } else {
-            ui.colored_label(
-                if is_err {
-                    Color32::from_rgb(248, 113, 113)
-                } else {
-                    Color32::from_rgb(110, 231, 183)
-                },
-                msg,
-            );
-        }
-    });
-}
-
-
+                     if let Some((msg, is_err)) = self.toast_message.clone() {
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.small_button("×").clicked() {
+                                self.toast_message = None;
+                            } else {
+                                ui.colored_label(
+                                    if is_err {
+                                        Color32::from_rgb(248, 113, 113)
+                                    } else {
+                                        Color32::from_rgb(110, 231, 183)
+                                    },
+                                    msg,
+                                );
+                            }
+                        });
+                    }
+                }); // closes horizontal_centered
+            });     // closes TopBottomPanel.show
         // Bottom Non-blocking Operations Queue Bar
         if !self.jobs.is_empty() || !self.undo_stack.is_empty() {
             egui::TopBottomPanel::bottom("bottom_ops_bar")

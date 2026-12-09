@@ -1,0 +1,37 @@
+[package]
+name = "rustyfiles-win81"
+version = "0.1.0"
+edition = "2021"
+authors = ["RustyFiles Win8.1 Contributors"]
+description = "High-performance, non-blocking file explorer alternative for Windows 8.1 inspired by rustyfiles"
+license = "MIT"
+build = "build.rs"
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "persistence", "x11", "wayland"] }
+egui = "0.31"
+crossbeam-channel = "0.5"
+rayon = "1.10"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+directories = "6.0"
+raw-window-handle = "0.6"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "webp", "ico", "tiff"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+thunk-rs = { version = "0.3", features = ["win7"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

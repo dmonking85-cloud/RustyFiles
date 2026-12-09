@@ -1261,10 +1261,18 @@ fn extract_hwnd_raw(frame: &eframe::Frame) -> Option<isize> {
 
 fn configure_visuals(ctx: &egui::Context) {
     let mut visuals = egui::Visuals::dark();
-    visuals.window_fill = Color32::from_rgb(20, 23, 28);
-    visuals.panel_fill = Color32::from_rgb(17, 20, 25);
-    visuals.extreme_bg_color = Color32::from_rgb(13, 15, 19);
-    visuals.faint_bg_color = Color32::from_rgb(25, 29, 36);
-    visuals.selection.bg_fill = Color32::from_rgb(45, 76, 118);
+
+    visuals.window_fill = Color32::from_rgb(22, 22, 24);
+    visuals.panel_fill = Color32::from_rgb(18, 18, 20);
+    visuals.extreme_bg_color = Color32::from_rgb(13, 13, 15);
+    visuals.faint_bg_color = Color32::from_rgb(30, 30, 33);
+
+    visuals.selection.bg_fill = Color32::from_rgb(50, 76, 100);
+    visuals.selection.stroke = egui::Stroke::new(1.0, Color32::from_rgb(88, 135, 170));
+
+    visuals.widgets.inactive.bg_fill = Color32::from_rgb(29, 29, 32);
+    visuals.widgets.hovered.bg_fill = Color32::from_rgb(42, 43, 47);
+    visuals.widgets.active.bg_fill = Color32::from_rgb(49, 58, 67);
+
     ctx.set_visuals(visuals);
 }
